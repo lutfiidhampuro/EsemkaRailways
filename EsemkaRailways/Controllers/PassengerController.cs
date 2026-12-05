@@ -34,7 +34,7 @@ namespace EsemkaRailways.Controllers
             return Ok(query);
         }
 
-        public class createDto() 
+        public class createPassengerDto() 
         {
             public string firstName { get; set; }
             public string lastName { get; set; }
@@ -45,7 +45,7 @@ namespace EsemkaRailways.Controllers
 
 
         [HttpPost]
-        public IActionResult create(createDto dto)
+        public IActionResult create(createPassengerDto dto)
         {
             var query = new Passenger();
             query.FirstName = dto.firstName;
@@ -53,7 +53,8 @@ namespace EsemkaRailways.Controllers
             query.Email = dto.email;
             query.PhoneNumber = dto.phoneNumber;
 
-            if(dto.email != null || dto.phoneNumber != null)
+            bool isRegistered = db.Passengers.Any(x => x.Email == dto.email || x.PhoneNumber == dto.phoneNumber);
+            if (isRegistered)
             {
                 return BadRequest(new { message = "Email/PhoneNumber is Already Registered" });
             }
@@ -65,7 +66,7 @@ namespace EsemkaRailways.Controllers
         }
 
         [HttpPut("{id}")]
-        public IActionResult update(int id, createDto dto)
+        public IActionResult update(int id, createPassengerDto dto)
         {
             var query = db.Passengers.FirstOrDefault(x => x.PassengerId == id);
             if(query == null)
@@ -77,12 +78,14 @@ namespace EsemkaRailways.Controllers
             query.LastName = dto.lastName;
             query.Email = dto.email;
             query.PhoneNumber = dto.phoneNumber;
-            //if (dto.email != null )
-            //{
-            //    return BadRequest(new { message = "Email is Already Registered" });
-            //}else if(dto.phoneNumber != null){
-            //    return BadRequest(new { message = "PhoneNumber is Already Registered" });
-            //}
+            if (dto.email != null)
+            {
+                return BadRequest(new { message = "Email is Already Registered" });
+            }
+            else if (dto.phoneNumber != null)
+            {
+                return BadRequest(new { message = "PhoneNumber is Already Registered" });
+            }
 
             db.SaveChanges();
             return Ok(query);
