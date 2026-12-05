@@ -1,0 +1,6 @@
+@EsemkaRailways_HostAddress = http://localhost:5094
+
+GET {{EsemkaRailways_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
